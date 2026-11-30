@@ -1,0 +1,104 @@
+/* ==========================================
+   TOKENS — EDIÇÃO P&B (HANDOFF)
+   Contraste calibrado WCAG AA (claro e escuro)
+   ========================================== */
+:root {
+  /* Superfícies e tinta (Edição P&B — Claro padrão) */
+  --paper: #f6f4ef;
+  --surface: #ffffff;
+  --surface-sunken: #eae6dd;
+  --ink: #111111;
+  --ink-secondary: #3a3a3a;
+  --ink-muted: #555555;
+
+  /* Bordas e fios */
+  --border: #111111;
+  --border-subtle: #cfcac0;
+  --border-width: 2px;
+
+  /* Destaque editorial (roxo controlado) */
+  --accent: #5b21b6;
+  --accent-hover: #4c1d95;
+  --accent-soft: #ede9fe;
+  --keyword: #ddd6fe;
+  --btn-primary-ink: #ffffff;
+
+  /* Faixas invertidas e estados semânticos */
+  --inverse-bg: #111111;
+  --inverse-ink: #f6f4ef;
+  --ok: #14532d;
+  --ok-surface: #dcfce7;
+  --notice: #78350f;
+  --notice-surface: #fef3c7;
+  --danger: #b91c1c;
+  --danger-surface: #fee2e2;
+
+  /* Tipografia */
+  --font-display: 'Big Shoulders', 'Arial Narrow', Impact, sans-serif;
+  --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-accent: 'Crimson Pro', Georgia, serif;
+  --font-sheet: 'Comic Neue', 'Quicksand', sans-serif;
+
+  /* Geometria e sombras duras */
+  --radius: 0px;
+  --shadow-hard: 4px 4px 0 var(--ink);
+  --shadow-hard-sm: 2px 2px 0 var(--ink);
+  --shadow-focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
+  --shadow-a4: 6px 6px 0 var(--ink);
+
+  /* Canvas e folha A4 (sempre papel branco para impressão fiel) */
+  --canvas-dot: rgba(17, 17, 17, 0.14);
+  --sheet-bg: #ffffff;
+  --sheet-ink: #1a1a1a;
+  --sheet-rule: #333333;
+  --sheet-muted: #767676;
+  --sheet-divider: #bdbdbd;
+
+  /* Espaçamento e alvos de toque */
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --touch-min: 40px;
+
+  /* Movimento */
+  --duration-fast: 100ms;
+  --duration-color: 150ms;
+  --ease-ui: ease;
+}
+
+/* ==========================================
+   TEMA ESCURO OPCIONAL (data-theme="dark")
+   ========================================== */
+[data-theme="dark"] {
+  --paper: #111113;
+  --surface: #1a1a1e;
+  --surface-sunken: #0b0b0d;
+  --ink: #f5f3ee;
+  --ink-secondary: #d0cec8;
+  --ink-muted: #a3a09a;
+
+  --border: #f5f3ee;
+  --border-subtle: #33333a;
+
+  --accent: #a78bfa;
+  --accent-hover: #c4b5fd;
+  --accent-soft: rgba(167, 139, 250, 0.16);
+  --keyword: #4c1d95;
+  --btn-primary-ink: #111113;
+
+  --inverse-bg: #f5f3ee;
+  --inverse-ink: #111113;
+  --ok: #86efac;
+  --ok-surface: rgba(34, 197, 94, 0.14);
+  --notice: #fcd34d;
+  --notice-surface: rgba(245, 158, 11, 0.14);
+  --danger: #fca5a5;
+  --danger-surface: rgba(239, 68, 68, 0.14);
+
+  --shadow-hard: 4px 4px 0 #000000;
+  --shadow-hard-sm: 2px 2px 0 #000000;
+  --shadow-a4: 6px 6px 0 #000000;
+  --canvas-dot: rgba(245, 243, 238, 0.12);
+}
