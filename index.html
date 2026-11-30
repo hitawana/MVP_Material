@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Materiais — Educação Infantil</title>
+  <meta name="description" content="Ferramenta visual para geração de materiais educacionais infantis personalizados para impressão em A4.">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <!-- Tipografia (Edição P&B + fontes pedagógicas para a folha A4) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700;800&family=Bricolage+Grotesque:wght@400;500;600;700&family=Comic+Neue:wght@400;700&family=Geist+Mono:wght@400;500;600&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Ícones Phosphor -->
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-group">
+        <img class="logo-icon" src="assets/logo.png" alt="Gerador de Materiais" width="38" height="38">
+        <div class="logo-text">
+          <h1>Gerador de Materiais</h1>
+          <span class="logo-sub">Educação Infantil · Edição P&amp;B</span>
+        </div>
+      </div>
+      <div class="header-divider" aria-hidden="true"></div>
+      <div class="template-indicator" id="headerTemplateName">
+        <i class="ph ph-file-text" aria-hidden="true"></i>
+        <span>Nome com linha</span>
+        <span class="badge badge-mvp">MVP</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button type="button" class="btn btn-ghost btn-icon-only" id="btnTheme" title="Alternar tema claro e escuro"
+        aria-label="Alternar tema claro e escuro" aria-pressed="false">
+        <i class="ph ph-moon" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="btn btn-ghost" id="btnClear" title="Limpar configurações">
+        <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>
+        <span>Limpar</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btnPrint" title="Exportar para impressão">
+        <i class="ph ph-printer" aria-hidden="true"></i>
+        <span>Exportar / Imprimir</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== BODY (MAIN + SIDEBAR) ===== -->
+  <div class="app-body">
+
+    <!-- ===== ÁREA CENTRAL DE PREVIEW ===== -->
+    <main class="app-main" aria-label="Pré-visualização da folha A4">
+      <!-- Toolbar de Zoom -->
+      <div class="preview-toolbar">
+        <div class="toolbar-left">
+          <i class="ph ph-eye toolbar-icon" aria-hidden="true"></i>
+          <span class="toolbar-title">Pré-visualização</span>
+        </div>
+        <div class="zoom-controls" role="group" aria-label="Controle de zoom">
+          <button type="button" class="btn-tool" id="btnZoomOut" title="Reduzir Zoom" aria-label="Reduzir zoom">
+            <i class="ph ph-minus" aria-hidden="true"></i>
+          </button>
+          <span class="zoom-value" id="zoomLevel" aria-live="polite">75%</span>
+          <button type="button" class="btn-tool" id="btnZoomIn" title="Aumentar Zoom" aria-label="Aumentar zoom">
+            <i class="ph ph-plus" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Área de rolagem com a folha -->
+      <div class="preview-container">
+        <div class="a4-sheet" id="a4Preview">
+          <!-- O conteúdo será injetado pelo JS -->
+        </div>
+      </div>
+
+      <!-- Navegação de Páginas -->
+      <nav class="page-navigator" id="pageNavigator" aria-label="Navegação de páginas" style="display: none;">
+        <button type="button" class="btn-nav" id="btnPrevPage" title="Página anterior" aria-label="Página anterior">
+          <i class="ph ph-caret-left" aria-hidden="true"></i>
+        </button>
+        <div class="page-info">
+          <span class="page-count" id="currentPageText" aria-live="polite">Página 1 de 1</span>
+          <span class="page-students" id="studentsOnPageText"></span>
+        </div>
+        <button type="button" class="btn-nav" id="btnNextPage" title="Próxima página" aria-label="Próxima página">
+          <i class="ph ph-caret-right" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </main>
+
+    <!-- ===== SIDEBAR (DIREITA) ===== -->
+    <aside class="app-sidebar" aria-label="Configurações do material">
+      <div class="sidebar-header">
+        <div class="sidebar-header-icon" aria-hidden="true">
+          <i class="ph-fill ph-sliders-horizontal"></i>
+        </div>
+        <div>
+          <h2>Edição do Material</h2>
+          <p>Ajuste os parâmetros abaixo</p>
+        </div>
+      </div>
+
+      <div class="accordion-group">
+
+        <!-- ===== Bloco 1: Template ===== -->
+        <section class="accordion open" data-accordion>
+          <button type="button" class="accordion-header" data-accordion-trigger aria-expanded="true">
+            <span class="accordion-title">
+              <span class="accordion-icon accent" aria-hidden="true"><i class="ph ph-squares-four"></i></span>
+              <span>Template</span>
+            </span>
+            <i class="ph ph-caret-down toggle-icon" aria-hidden="true"></i>
+          </button>
+          <div class="accordion-body">
+            <div class="template-grid" id="templateGrid">
+              <button type="button" class="template-card active" data-template="nome-com-linha" aria-pressed="true">
+                <span class="template-card-icon" aria-hidden="true"><i class="ph ph-text-aa"></i></span>
+                <span>Nome com linha</span>
+              </button>
+              <button type="button" class="template-card" data-template="pontilhados" aria-pressed="false">
+                <span class="template-card-icon" aria-hidden="true"><i class="ph ph-dots-three-outline"></i></span>
+                <span>Pontinhos</span>
+              </button>
+              <button type="button" class="template-card" data-template="marcadores" aria-pressed="false">
+                <span class="template-card-icon" aria-hidden="true"><i class="ph ph-list-bullets"></i></span>
+                <span>Marcadores</span>
+              </button>
+              <button type="button" class="template-card disabled" data-template="" disabled aria-disabled="true">
+                <span class="template-card-icon" aria-hidden="true"><i class="ph ph-image"></i></span>
+                <span>Com figura</span>
+                <small>Em breve</small>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Bloco 2: Alunos ===== -->
+        <section class="accordion open" data-accordion id="blockStudents">
+          <button type="button" class="accordion-header" data-accordion-trigger aria-expanded="true">
+            <span class="accordion-title">
+              <span class="accordion-icon" aria-hidden="true"><i class="ph ph-users-three"></i></span>
+              <span>Alunos</span>
+            </span>
+            <span class="accordion-meta">
+              <span class="counter-pill" id="studentsCounter">0</span>
+              <i class="ph ph-caret-down toggle-icon" aria-hidden="true"></i>
+            </span>
+          </button>
+          <div class="accordion-body">
+            <label class="field-label" for="txtStudents">Cole a lista de nomes (um por linha):</label>
+            <textarea id="txtStudents" class="field-textarea" rows="5"
+              placeholder="Ex:&#10;João Silva&#10;Maria Souza&#10;Pedro Santos"></textarea>
+            <div class="field-hint" id="studentsStatus" aria-live="polite">
+              <i class="ph ph-info" aria-hidden="true"></i>
+              <span>Nenhum aluno adicionado</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Bloco 3: Layout ===== -->
+        <section class="accordion" data-accordion>
+          <button type="button" class="accordion-header" data-accordion-trigger aria-expanded="false">
+            <span class="accordion-title">
+              <span class="accordion-icon" aria-hidden="true"><i class="ph ph-layout"></i></span>
+              <span>Layout da Folha</span>
+            </span>
+            <i class="ph ph-caret-down toggle-icon" aria-hidden="true"></i>
+          </button>
+          <div class="accordion-body">
+            <span class="field-label">Alunos por folha</span>
+            <div class="option-cards">
+              <label class="option-card active">
+                <input type="radio" name="perPage" value="1" checked>
+                <i class="ph ph-user" aria-hidden="true"></i>
+                <span>1 aluno</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="perPage" value="2">
+                <i class="ph ph-users" aria-hidden="true"></i>
+                <span>2 alunos</span>
+              </label>
+            </div>
+
+            <span class="field-label field-label--spaced">Orientação</span>
+            <div class="option-cards">
+              <label class="option-card active">
+                <input type="radio" name="orientation" value="portrait" checked>
+                <i class="ph ph-file" aria-hidden="true"></i>
+                <span>Retrato</span>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="orientation" value="landscape">
+                <i class="ph ph-file-dashed" aria-hidden="true"></i>
+                <span>Paisagem</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Bloco 4: Nome do Aluno ===== -->
+        <section class="accordion" data-accordion id="blockNameConfig">
+          <button type="button" class="accordion-header" data-accordion-trigger aria-expanded="false">
+            <span class="accordion-title">
+              <span class="accordion-icon" aria-hidden="true"><i class="ph ph-text-t"></i></span>
+              <span>Nome do Aluno</span>
+            </span>
+            <i class="ph ph-caret-down toggle-icon" aria-hidden="true"></i>
+          </button>
+          <div class="accordion-body">
+            <label class="toggle-switch">
+              <input type="checkbox" id="chkShowName" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Exibir nome na folha</span>
+            </label>
+
+            <div class="conditional-fields" id="fieldsName">
+              <span class="field-label">Alinhamento</span>
+              <div class="segmented-control" id="nameAlignControl" role="group" aria-label="Alinhamento do nome">
+                <button type="button" class="seg-btn active" data-value="left" aria-label="Alinhar à esquerda" aria-pressed="true">
+                  <i class="ph ph-text-align-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="seg-btn" data-value="center" aria-label="Centralizar" aria-pressed="false">
+                  <i class="ph ph-text-align-center" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="seg-btn" data-value="right" aria-label="Alinhar à direita" aria-pressed="false">
+                  <i class="ph ph-text-align-right" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <label class="field-label field-label--spaced" for="selNameStyle">Estilo</label>
+              <select id="selNameStyle" class="field-select">
+                <option value="normal">Normal</option>
+                <option value="bold">Negrito</option>
+                <option value="uppercase">CAIXA ALTA</option>
+                <option value="dashed">Pontilhado (treino)</option>
+              </select>
+
+              <label class="field-label field-label--spaced" for="rngNameSize">Tamanho da fonte</label>
+              <div class="range-field">
+                <input type="range" id="rngNameSize" min="18" max="48" value="32" class="field-range">
+                <span class="range-value" id="valNameSize">32px</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Bloco 5: Linhas ===== -->
+        <section class="accordion" data-accordion id="blockLines">
+          <button type="button" class="accordion-header" data-accordion-trigger aria-expanded="false">
+            <span class="accordion-title">
+              <span class="accordion-icon" aria-hidden="true"><i class="ph ph-rows"></i></span>
+              <span>Linhas</span>
+            </span>
+            <i class="ph ph-caret-down toggle-icon" aria-hidden="true"></i>
+          </button>
+          <div class="accordion-body">
+            <label class="toggle-switch">
+              <input type="checkbox" id="chkShowLines" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Adicionar linhas</span>
+            </label>
+
+            <div class="conditional-fields" id="fieldsLines">
+              <label class="field-label" for="rngLineCount">Quantidade: <strong id="valLineCount">3</strong></label>
+              <input type="range" id="rngLineCount" min="1" max="10" value="3" class="field-range">
+
+              <span class="field-label field-label--spaced">Espaçamento</span>
+              <div class="segmented-control" id="lineSpacingControl" role="group" aria-label="Espaçamento das linhas">
+                <button type="button" class="seg-btn" data-value="small" aria-pressed="false">Pequeno</button>
+                <button type="button" class="seg-btn active" data-value="medium" aria-pressed="true">Médio</button>
+                <button type="button" class="seg-btn" data-value="large" aria-pressed="false">Grande</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Bloco 6: Marcadores ===== -->
+        <section class="accordion" data-accordion id="blockMarkers">
+          <button type="button" class="accordion-header" data-accordion-trigger aria-expanded="false">
+            <span class="accordion-title">
+              <span class="accordion-icon" aria-hidden="true"><i class="ph ph-list-bullets"></i></span>
+              <span>Marcadores</span>
+            </span>
+            <i class="ph ph-caret-down toggle-icon" aria-hidden="true"></i>
+          </button>
+          <div class="accordion-body">
+            <label class="toggle-switch">
+              <input type="checkbox" id="chkShowMarkers" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Exibir marcadores</span>
+            </label>
+
+            <div class="conditional-fields" id="fieldsMarkers">
+              <label class="field-label" for="rngMarkerCount">Quantidade: <strong id="valMarkerCount">6</strong></label>
+              <div class="range-field">
+                <input type="range" id="rngMarkerCount" min="1" max="20" value="6" class="field-range">
+                <input type="number" id="numMarkerCount" min="1" max="20" value="6" class="field-number" aria-label="Quantidade de marcadores">
+              </div>
+
+              <span class="field-label field-label--spaced">Formato</span>
+              <div class="segmented-control" id="markerFormatControl" role="group" aria-label="Formato dos marcadores">
+                <button type="button" class="seg-btn active" data-value="circle" aria-pressed="true">● Círculo</button>
+                <button type="button" class="seg-btn" data-value="dash" aria-pressed="false">— Traço</button>
+                <button type="button" class="seg-btn" data-value="number" aria-pressed="false">1. Número</button>
+              </div>
+
+              <div class="field-group--spaced">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="chkMarkerLine" checked>
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-label">Exibir linha ao lado</span>
+                </label>
+              </div>
+
+              <span class="field-label field-label--spaced">Espaçamento</span>
+              <div class="segmented-control" id="markerSpacingControl" role="group" aria-label="Espaçamento dos marcadores">
+                <button type="button" class="seg-btn" data-value="small" aria-pressed="false">Pequeno</button>
+                <button type="button" class="seg-btn active" data-value="medium" aria-pressed="true">Médio</button>
+                <button type="button" class="seg-btn" data-value="large" aria-pressed="false">Grande</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Rodapé da sidebar -->
+      <div class="sidebar-footer" role="note">
+        <i class="ph ph-lightbulb" aria-hidden="true"></i>
+        <span>Dica: Altere os campos e veja o resultado em tempo real na pré-visualização.</span>
+      </div>
+    </aside>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
